@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE "GEMINI" MAN // INTERACTIVE HUD ARCHIVE</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: #14191f;
+    color: #eef5f7;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: #1d2630;
+    border: 3px solid #aff4f8;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 0 28px rgba(110, 232, 245, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tag {
+    background: #f4e8b8;
+    color: #14161a;
+    border: 2.5px solid #0e1014;
+    padding: 6px 10px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0 #0e1014;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.25rem;
+    color: #aff4f8;
+  }
+  p.sub {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #b8ccd2;
+    line-height: 1.4;
+  }
+  a.game-btn {
+    display: block;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: transform 0.1s;
+  }
+  a.game-btn:active { transform: scale(0.98); }
+  .g1 {
+    background: #18303b;
+    border: 2px solid #38e8f5;
+    color: #e8fcff;
+  }
+  .g2 {
+    background: #331b22;
+    border: 2px solid #ff5c5c;
+    color: #ffecec;
+  }
+  .g-title {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 900;
+    font-size: 0.98rem;
+    margin-bottom: 4px;
+  }
+  .g1 .g-title { color: #6ef3f8; }
+  .g2 .g-title { color: #ff8c8c; }
+  .g-desc {
+    font-size: 0.82rem;
+    opacity: 0.9;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag">THE "GEMINI" MAN // INTERACTIVE COMIC COMPANION</div>
+    <h1>CRT TERMINAL ARCHIVE</h1>
+    <p class="sub">Select an interactive sequence below to play the playable HUD terminals from the comic:</p>
+
+    <a class="game-btn g1" href="./minigame1_circuit_flow.html">
+      <div class="g-title">01 // OPTICAL HUD: CIRCUIT LINK (PAGE 7 &rarr; 8)</div>
+      <div class="g-desc">Bypass jammed Chute 5 at the metro station to free the elderly woman's ticket.</div>
+    </a>
+
+    <a class="game-btn g2" href="./minigame2_signal_relay.html">
+      <div class="g-title">02 // CRT SIGNAL RELAY: OVERRIDE (PAGE 14 &rarr; 15)</div>
+      <div class="g-desc">Route Gemini's crimson laser across the 7&times;7 mirror matrix to hijack the global broadcast.</div>
+    </a>
+  </div>
+</body>
+</html>
