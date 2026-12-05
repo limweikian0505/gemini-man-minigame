@@ -172,16 +172,29 @@
   .mission-head {
     font-family: var(--mono);
     font-weight: 800;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     color: var(--gold);
   }
 
   .mission-rules {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    font-size: 0.8rem;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
     color: #f3e4e6;
+    line-height: 1.3;
+  }
+
+  .legend-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: #2b1d23;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid #6e454f;
   }
 
   .stats-row {
@@ -191,13 +204,13 @@
     background: #1a1216;
     border: 1.5px solid #753942;
     border-radius: 9px;
-    padding: 7px 12px;
+    padding: 7px 10px;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .badge-relay {
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 5px;
     background: #2b2228;
     border: 1px solid #6e4e58;
@@ -209,18 +222,19 @@
     background: #1d4954;
     border-color: var(--cyan);
     color: var(--cyan);
+    box-shadow: 0 0 8px rgba(110, 243, 248, 0.35);
   }
 
-  /* 6x6 Laser Mirror Board */
+  /* 7x7 Laser Mirror Board */
   .board-tray {
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     margin: 0 auto;
     aspect-ratio: 1 / 1;
     background: var(--board-bg);
     border: 3px solid var(--crimson);
     border-radius: 18px;
-    padding: 8px;
+    padding: 7px;
     position: relative;
     user-select: none;
   }
@@ -229,35 +243,50 @@
     width: 100%;
     height: 100%;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(6, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 4px;
     position: relative;
     z-index: 1;
   }
 
   .cell {
     background: var(--tile-bg);
-    border: 2px solid var(--tile-border);
-    border-radius: 10px;
+    border: 1.5px solid var(--tile-border);
+    border-radius: 8px;
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 2px;
-    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    padding: 1px;
+    transition: transform 0.08s, border-color 0.15s, background 0.15s;
   }
 
   .cell .coord {
     position: absolute;
-    top: 3px;
-    left: 5px;
+    top: 2px;
+    left: 4px;
     font-family: var(--mono);
-    font-size: 0.58rem;
+    font-size: 0.52rem;
     color: #9e6b77;
     pointer-events: none;
+  }
+
+  .cell .dir-hint {
+    position: absolute;
+    top: 1px;
+    right: 4px;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    font-weight: 900;
+    color: var(--gold);
+    pointer-events: none;
+  }
+
+  .cell.fixed-mirror .dir-hint {
+    color: var(--cyan);
   }
 
   .cell.emitter {
@@ -272,7 +301,12 @@
 
   .cell.target.powered {
     background: #277352;
-    box-shadow: 0 0 16px rgba(110, 245, 164, 0.55);
+    box-shadow: 0 0 16px rgba(110, 245, 164, 0.65);
+  }
+
+  .cell.target.weak {
+    background: #54451d;
+    border-color: var(--gold);
   }
 
   .cell.firewall {
@@ -292,35 +326,36 @@
   }
 
   .cell.fixed-mirror {
-    background: #2b3240;
-    border-color: #8cbcd0;
+    background: #27313d;
+    border-color: #7eb2c7;
   }
 
   .cell.rot-mirror {
-    background: #473a1f;
-    border: 2.5px solid var(--gold);
+    background: #42351b;
+    border: 2px solid var(--gold);
     cursor: pointer;
     touch-action: manipulation;
   }
 
   .cell.rot-mirror:active {
-    transform: scale(0.92);
+    transform: scale(0.91);
   }
 
   .cell-lbl {
     position: absolute;
-    bottom: 3px;
+    bottom: 2px;
     font-family: var(--mono);
-    font-size: clamp(0.48rem, 1.7vw, 0.6rem);
+    font-size: clamp(0.42rem, 1.45vw, 0.54rem);
     font-weight: 800;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.1px;
+    line-height: 1;
   }
 
   .beam-layer {
     position: absolute;
-    inset: 8px;
-    width: calc(100% - 16px);
-    height: calc(100% - 16px);
+    inset: 7px;
+    width: calc(100% - 14px);
+    height: calc(100% - 14px);
     z-index: 2;
     pointer-events: none;
   }
@@ -328,10 +363,11 @@
   .status-line {
     text-align: center;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--gold);
-    min-height: 20px;
+    min-height: 22px;
+    line-height: 1.25;
   }
 
   .btn-row {
@@ -350,6 +386,10 @@
     font-weight: 800;
     font-size: 0.82rem;
     cursor: pointer;
+  }
+
+  .btn-cmd:active {
+    transform: scale(0.96);
   }
 
   .win-box {
@@ -387,8 +427,8 @@
         <div class="brand">
           <div class="crt-icon"><div class="crt-face">Ò_Ó</div></div>
           <div class="title-box">
-            <h1>CRT SIGNAL RELAY // BROADCAST</h1>
-            <p>OPTICAL BEAM ROUTING // SATELLITE GRID</p>
+            <h1>CRT SIGNAL RELAY // OVERRIDE</h1>
+            <p>ONE-WAY OPTICS // 7&times;7 SATELLITE MATRIX</p>
           </div>
         </div>
         <div class="toggles">
@@ -398,50 +438,88 @@
       </div>
 
       <div class="mission-card">
-        <div class="mission-head">MISSION: TAP YELLOW MIRRORS (/ OR \) TO HIT BROADCAST</div>
+        <div class="mission-head">MISSION: ENERGIZE S1 + S2 + S3 &amp; HIT BROADCAST (G7)</div>
         <div class="mission-rules">
-          <div>• Tap any glowing gold mirror tile to flip its angle (/ &harr; \)</div>
-          <div>• Bounce the red CRT laser through <strong>S1</strong> &amp; <strong>S2</strong> while avoiding Firewalls</div>
+          <div>• Tap gold mirrors to rotate <strong>90&deg; clockwise</strong> (<strong>4 taps</strong> = full 360&deg; cycle).</div>
+          <div>• <span class="legend-inline"><span style="color:#f5d45f;">&#9644; GOLD FACE</span> reflects beam</span> &nbsp;<span class="legend-inline"><span style="color:#ff6e6e;">&#9644; DARK BACK</span> absorbs beam!</span></div>
+          <div>• Beware decoy shortcuts that skip relays or hit mirror backplates.</div>
         </div>
       </div>
 
       <div class="stats-row">
-        <div>ROTATIONS: <strong id="rotStat" style="color:var(--gold);">0</strong></div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div>TAPS: <strong id="rotStat" style="color:var(--gold);">0</strong></div>
+        <div style="display:flex; gap:5px; align-items:center;">
           <span>RELAYS:</span>
           <span class="badge-relay" id="bS1">S1</span>
           <span class="badge-relay" id="bS2">S2</span>
+          <span class="badge-relay" id="bS3">S3</span>
         </div>
-        <div>STATUS: <strong id="beamStat" style="color:var(--crimson-soft);">BLOCKED</strong></div>
+        <div>SIGNAL: <strong id="beamStat" style="color:var(--crimson-soft);">OFFLINE</strong></div>
       </div>
 
       <div class="board-tray">
         <div class="grid" id="grid"></div>
-        <svg class="beam-layer" id="beamSvg" viewBox="0 0 600 600"></svg>
+        <svg class="beam-layer" id="beamSvg" viewBox="0 0 700 700"></svg>
       </div>
 
-      <div class="status-line" id="statusMsg">Tap a gold mirror tile (C1, A3, D5, F2) to redirect the laser.</div>
+      <div class="status-line" id="statusMsg">Tap any gold mirror (4-way rotation) to bounce the CRT laser through S1, S2 &amp; S3.</div>
 
       <div class="btn-row">
-        <button class="btn-cmd" onclick="resetMirrors()">RESET MIRRORS</button>
+        <button class="btn-cmd" onclick="resetMirrors()">RESET GRID</button>
       </div>
 
       <div class="win-box" id="winBox">
-        <h2>GLOBAL BROADCAST LOCKED!</h2>
-        <p style="margin:0; font-size:0.83rem;">Both satellite relays energized. City billboards and monitors flash Gemini's crimson warning!</p>
+        <h2>GLOBAL BROADCAST LOCKED! (3/3 RELAYS)</h2>
+        <p style="margin:0; font-size:0.83rem;">All three satellite relays energized. City billboards and war-room monitors flash Gemini's crimson warning!</p>
       </div>
     </div>
   </div>
 
 <script>
-  const COLS = ['A','B','C','D','E','F'];
-  const FIXED_MIRRORS = { '2,2': '/', '4,0': '\\', '1,3': '/' };
-  // Initial intentionally unsolved states for the 4 rotatable mirrors:
-  // Solution is: 0,2='\', 2,0='/', 4,3='/', 1,5='\'
-  const INITIAL_ROT = { '0,2': '/', '2,0': '\\', '4,3': '\\', '1,5': '/' };
-  const ROT_NAMES = { '0,2': 'M1', '2,0': 'M2', '4,3': 'M3', '1,5': 'M4' };
-  const RELAYS = { '1,2': 'S1', '3,3': 'S2' };
-  const FIREWALLS = new Set(['0,4', '2,4', '3,1', '5,2']);
+  const COLS = ['A','B','C','D','E','F','G'];
+  // Single-sided 4-direction mirror states (rotates 90 deg clockwise per tap):
+  // 0: '/'  reflective face UP-LEFT    (↖), dark back DOWN-RIGHT
+  // 1: ''  reflective face UP-RIGHT   (↗), dark back DOWN-LEFT
+  // 2: '/'  reflective face DOWN-RIGHT (↘), dark back UP-LEFT
+  // 3: ''  reflective face DOWN-LEFT  (↙), dark back UP-RIGHT
+  const DIR_ARROWS = ['↖', '↗', '↘', '↙'];
+
+  const FIXED_MIRRORS = {
+    '3,0': 2, // A4: '/' face DOWN-RIGHT (reflects LEFT -> DOWN)
+    '1,4': 3, // E2: '' face DOWN-LEFT  (reflects UP -> LEFT)
+    '0,3': 2, // D1: '/' face DOWN-RIGHT (reflects UP -> RIGHT)
+    '6,5': 1  // F7: '' face UP-RIGHT   (trap guide: reflects DOWN -> RIGHT into G7, backplate blocks LEFT)
+  };
+
+  const INITIAL_ROT = {
+    '0,2': 0, // M1 (C1)
+    '3,2': 2, // M2 (C4)
+    '5,0': 3, // M3 (A6)
+    '5,4': 2, // M4 (E6)
+    '1,3': 3, // M5 (D2)
+    '0,6': 1, // M6 (G1)
+    '3,5': 1, // M7 (F4 - Decoy / Trap 1)
+    '6,4': 1  // M8 (E7 - Decoy / Trap 2)
+  };
+
+  const ROT_NAMES = {
+    '0,2': 'M1',
+    '3,2': 'M2',
+    '5,0': 'M3',
+    '5,4': 'M4',
+    '1,3': 'M5',
+    '0,6': 'M6',
+    '3,5': 'M7',
+    '6,4': 'M8'
+  };
+
+  const RELAYS = {
+    '1,2': 'S1',
+    '5,2': 'S2',
+    '3,4': 'S3'
+  };
+
+  const FIREWALLS = new Set(['2,1', '4,3', '2,5', '6,2']);
 
   let rotState = { ...INITIAL_ROT };
   let rotations = 0;
@@ -474,29 +552,51 @@
     document.body.classList.toggle('scanlines');
   };
 
+  function reflectSingleSided(state, dr, dc) {
+    if (state === 0) { // '/' face UP-LEFT
+      if (dr === 0 && dc === 1)  return [-1, 0];
+      if (dr === 1 && dc === 0)  return [0, -1];
+      return null;
+    } else if (state === 1) { // '' face UP-RIGHT
+      if (dr === 0 && dc === -1) return [-1, 0];
+      if (dr === 1 && dc === 0)  return [0, 1];
+      return null;
+    } else if (state === 2) { // '/' face DOWN-RIGHT
+      if (dr === 0 && dc === -1) return [1, 0];
+      if (dr === -1 && dc === 0) return [0, 1];
+      return null;
+    } else if (state === 3) { // '' face DOWN-LEFT
+      if (dr === 0 && dc === 1)  return [1, 0];
+      if (dr === -1 && dc === 0) return [0, -1];
+      return null;
+    }
+    return null;
+  }
+
   function traceLaser() {
     let r = 0, c = 0;
     let dr = 0, dc = 1;
     const points = [[50, 50]];
     const hitRelays = new Set();
-    let endReason = 'OUT_OF_BOUNDS';
+    let endReason = 'EXIT_GRID';
+    let endCoord = '';
 
-    for (let step = 0; step < 48; step++) {
+    for (let step = 0; step < 64; step++) {
       r += dr;
       c += dc;
-      if (r < 0 || r > 5 || c < 0 || c > 5) {
-        // Extend slightly to edge of exited tile
+      if (r < 0 || r > 6 || c < 0 || c > 6) {
         const prevR = r - dr, prevC = c - dc;
-        points.push([prevC * 100 + 50 + dc * 48, prevR * 100 + 50 + dr * 48]);
+        points.push([prevC * 100 + 50 + dc * 46, prevR * 100 + 50 + dr * 46]);
         endReason = 'EXIT_GRID';
         break;
       }
 
       const key = `${r},${c}`;
+      endCoord = `${COLS[c]}${r+1}`;
       points.push([c * 100 + 50, r * 100 + 50]);
 
       if (FIREWALLS.has(key)) {
-        endReason = `FIREWALL (${COLS[c]}${r+1})`;
+        endReason = 'FIREWALL';
         break;
       }
 
@@ -504,36 +604,86 @@
         hitRelays.add(RELAYS[key]);
       }
 
-      if (r === 5 && c === 5) {
-        endReason = hitRelays.size === 2 ? 'BROADCAST_WIN' : 'MISSING_RELAYS';
+      if (r === 6 && c === 6) {
+        endReason = hitRelays.size === 3 ? 'BROADCAST_WIN' : 'MISSING_RELAYS';
         break;
       }
 
-      const mirror = FIXED_MIRRORS[key] || rotState[key];
-      if (mirror === '/') {
-        const ndr = -dc, ndc = -dr;
-        dr = ndr; dc = ndc;
-      } else if (mirror === '\\') {
-        const ndr = dc, ndc = dr;
-        dr = ndr; dc = ndc;
+      const m = FIXED_MIRRORS[key] !== undefined ? FIXED_MIRRORS[key] : rotState[key];
+      if (m !== undefined) {
+        const nxt = reflectSingleSided(m, dr, dc);
+        if (!nxt) {
+          endReason = 'BACKPLATE';
+          break;
+        }
+        dr = nxt[0];
+        dc = nxt[1];
       }
     }
 
-    return { points, hitRelays, endReason };
+    return { points, hitRelays, endReason, endCoord };
+  }
+
+  function drawSingleSidedMirrorSvg(r, c, state, isRotatable) {
+    const cx = c * 100 + 50;
+    const cy = r * 100 + 50;
+    const glassCol = isRotatable ? '#f5d45f' : '#7ae8f5';
+    const sheenCol = isRotatable ? '#fff8cc' : '#e0fcff';
+    const backFill = '#1b1418';
+    const backEdge = '#d94c5a';
+
+    // Endpoints of the diagonal mirror
+    let x1, y1, x2, y2, gx, gy, bx, by;
+    if (state === 0 || state === 2) {
+      // '/' slash from bottom-left to top-right
+      x1 = cx - 26; y1 = cy + 26;
+      x2 = cx + 26; y2 = cy - 26;
+      if (state === 0) {
+        // Reflective face UP-LEFT (-4,-4), dark back DOWN-RIGHT (+5,+5)
+        gx = -3.5; gy = -3.5;
+        bx = 4.5;  by = 4.5;
+      } else {
+        // Reflective face DOWN-RIGHT (+4,+4), dark back UP-LEFT (-5,-5)
+        gx = 3.5;  gy = 3.5;
+        bx = -4.5; by = -4.5;
+      }
+    } else {
+      // '' backslash from top-left to bottom-right
+      x1 = cx - 26; y1 = cy - 26;
+      x2 = cx + 26; y2 = cy + 26;
+      if (state === 1) {
+        // Reflective face UP-RIGHT (+4,-4), dark back DOWN-LEFT (-5,+5)
+        gx = 3.5;  gy = -3.5;
+        bx = -4.5; by = 4.5;
+      } else {
+        // Reflective face DOWN-LEFT (-4,+4), dark back UP-RIGHT (+5,-5)
+        gx = -3.5; gy = 3.5;
+        bx = 4.5;  by = -4.5;
+      }
+    }
+
+    let out = '';
+    // 1. Dark opaque non-reflective backing plate (反面)
+    out += `<line x1="${x1+bx}" y1="${y1+by}" x2="${x2+bx}" y2="${y2+by}" stroke="${backEdge}" stroke-width="11" stroke-linecap="round" />`;
+    out += `<line x1="${x1+bx}" y1="${y1+by}" x2="${x2+bx}" y2="${y2+by}" stroke="${backFill}" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 4" />`;
+    // 2. Bright reflective glass front face
+    out += `<line x1="${x1+gx}" y1="${y1+gy}" x2="${x2+gx}" y2="${y2+gy}" stroke="${glassCol}" stroke-width="8.5" stroke-linecap="round" />`;
+    out += `<line x1="${x1+gx*1.3}" y1="${y1+gy*1.3}" x2="${x2+gx*1.3}" y2="${y2+gy*1.3}" stroke="${sheenCol}" stroke-width="2.5" stroke-linecap="round" />`;
+    return out;
   }
 
   function renderBoard() {
-    const { points, hitRelays, endReason } = traceLaser();
+    const { points, hitRelays, endReason, endCoord } = traceLaser();
     const grid = document.getElementById('grid');
     grid.innerHTML = '';
 
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 6; c++) {
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
         const key = `${r},${c}`;
         const cell = document.createElement('div');
         cell.className = 'cell';
 
-        if (key !== '0,0' && key !== '5,5') {
+        if (key !== '0,0' && key !== '6,6') {
           const sp = document.createElement('span');
           sp.className = 'coord';
           sp.textContent = `${COLS[c]}${r+1}`;
@@ -542,38 +692,41 @@
 
         if (key === '0,0') {
           cell.classList.add('emitter');
-          cell.innerHTML += `<div style="font-size:1.25rem; font-weight:900;">Ò_Ó</div><div class="cell-lbl" style="color:#ffd6d6;">BEAM OUT</div>`;
-        } else if (key === '5,5') {
+          cell.innerHTML += `<div style="font-size:1.05rem; font-weight:900;">Ò_Ó</div><div class="cell-lbl" style="color:#ffd6d6;">BEAM</div>`;
+        } else if (key === '6,6') {
           cell.classList.add('target');
           if (endReason === 'BROADCAST_WIN') cell.classList.add('powered');
-          cell.innerHTML += `<div style="font-size:1.3rem;">📡</div><div class="cell-lbl" style="color:#a8f7c8;">BROADCAST</div>`;
+          else if (endReason === 'MISSING_RELAYS') cell.classList.add('weak');
+          cell.innerHTML += `<div style="font-size:1.1rem;">📡</div><div class="cell-lbl" style="color:#a8f7c8;">CAST</div>`;
         } else if (FIREWALLS.has(key)) {
           cell.classList.add('firewall');
-          cell.innerHTML += `<div style="font-size:1.25rem; font-weight:900; color:#ff6e6e;">✕</div><div class="cell-lbl" style="color:#ffb8b8;">FIREWALL</div>`;
+          cell.innerHTML += `<div style="font-size:1.1rem; font-weight:900; color:#ff6e6e;">✕</div><div class="cell-lbl" style="color:#ffb8b8;">WALL</div>`;
         } else if (RELAYS[key]) {
           const rName = RELAYS[key];
           cell.classList.add('relay');
           if (hitRelays.has(rName)) cell.classList.add('lit');
-          cell.innerHTML += `<div style="font-size:1.2rem;">◎</div><div class="cell-lbl" style="color:#b8f5ff;">RELAY ${rName}</div>`;
-        } else if (FIXED_MIRRORS[key]) {
+          cell.innerHTML += `<div style="font-size:1.05rem;">◎</div><div class="cell-lbl" style="color:#b8f5ff;">${rName}</div>`;
+        } else if (FIXED_MIRRORS[key] !== undefined) {
+          const st = FIXED_MIRRORS[key];
           cell.classList.add('fixed-mirror');
-          cell.innerHTML += `<div class="cell-lbl" style="color:#9ad0e6;">LOCKED</div>`;
-        } else if (rotState[key]) {
+          cell.innerHTML += `<span class="dir-hint">${DIR_ARROWS[st]}</span><div class="cell-lbl" style="color:#9ad0e6;">LOCK</div>`;
+        } else if (rotState[key] !== undefined) {
+          const st = rotState[key];
           cell.classList.add('rot-mirror');
-          cell.innerHTML += `<div class="cell-lbl" style="color:#ffe694;">${ROT_NAMES[key]}: TAP</div>`;
-          cell.onclick = () => toggleMirror(key);
+          cell.innerHTML += `<span class="dir-hint">${DIR_ARROWS[st]}</span><div class="cell-lbl" style="color:#ffe694;">${ROT_NAMES[key]}</div>`;
+          cell.onclick = () => rotateMirror(key);
         }
 
         grid.appendChild(cell);
       }
     }
 
-    // Draw SVG Mirrors + Live Red CRT Laser Beam
+    // Draw SVG Single-Sided Mirrors + Live Red CRT Laser Beam
     const svg = document.getElementById('beamSvg');
     let svgHtml = `
       <defs>
-        <filter id="laserGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="5" result="blur" />
+        <filter id="laserGlow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="800" height="800">
+          <feGaussianBlur stdDeviation="4.5" result="blur" />
           <feMerge>
             <feMergeNode in="blur"/>
             <feMergeNode in="SourceGraphic"/>
@@ -582,44 +735,36 @@
       </defs>
     `;
 
-    // Render Fixed Mirrors
-    for (const [key, m] of Object.entries(FIXED_MIRRORS)) {
+    for (const [key, st] of Object.entries(FIXED_MIRRORS)) {
       const [r, c] = key.split(',').map(Number);
-      const x0 = c * 100 + 24, y0 = r * 100 + 24, x1 = c * 100 + 76, y1 = r * 100 + 76;
-      if (m === '/') {
-        svgHtml += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y0}" stroke="#9be8f0" stroke-width="8" stroke-linecap="round" />`;
-      } else {
-        svgHtml += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#9be8f0" stroke-width="8" stroke-linecap="round" />`;
-      }
+      svgHtml += drawSingleSidedMirrorSvg(r, c, st, false);
     }
 
-    // Render Rotatable Gold Mirrors
-    for (const [key, m] of Object.entries(rotState)) {
+    for (const [key, st] of Object.entries(rotState)) {
       const [r, c] = key.split(',').map(Number);
-      const x0 = c * 100 + 22, y0 = r * 100 + 22, x1 = c * 100 + 78, y1 = r * 100 + 78;
-      if (m === '/') {
-        svgHtml += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y0}" stroke="#f5d45f" stroke-width="9" stroke-linecap="round" />`;
-      } else {
-        svgHtml += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#f5d45f" stroke-width="9" stroke-linecap="round" />`;
-      }
+      svgHtml += drawSingleSidedMirrorSvg(r, c, st, true);
     }
 
-    // Render Red CRT Laser Beam
     const ptsStr = points.map(p => p.join(',')).join(' ');
-    svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#ff3b3b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" filter="url(#laserGlow)" opacity="0.85" />`;
-    svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#ffd6d6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />`;
+    svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#ff3b3b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#laserGlow)" opacity="0.88" />`;
+    svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#ffe0e0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />`;
 
-    // Impact spark at tip of beam
     const lastPt = points[points.length - 1];
-    const tipColor = endReason === 'BROADCAST_WIN' ? '#6ef5a4' : '#ff5252';
-    svgHtml += `<circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="11" fill="${tipColor}" filter="url(#laserGlow)" />`;
+    if (endReason === 'BACKPLATE') {
+      svgHtml += `<circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="12" fill="#2b1418" stroke="#ff5c5c" stroke-width="3" />`;
+      svgHtml += `<text x="${lastPt[0]}" y="${lastPt[1]+4}" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="12" fill="#ff9c9c">✕</text>`;
+    } else {
+      const tipColor = endReason === 'BROADCAST_WIN' ? '#6ef5a4' : (endReason === 'MISSING_RELAYS' ? '#f5d45f' : '#ff5252');
+      svgHtml += `<circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="10" fill="${tipColor}" filter="url(#laserGlow)" />`;
+    }
 
     svg.innerHTML = svgHtml;
 
-    // Update UI badges
+    // Update telemetry badges
     document.getElementById('rotStat').textContent = rotations;
     document.getElementById('bS1').classList.toggle('lit', hitRelays.has('S1'));
     document.getElementById('bS2').classList.toggle('lit', hitRelays.has('S2'));
+    document.getElementById('bS3').classList.toggle('lit', hitRelays.has('S3'));
 
     const beamStat = document.getElementById('beamStat');
     if (endReason === 'BROADCAST_WIN') {
@@ -629,28 +774,32 @@
         solved = true;
         beep(880, 0.28, 'triangle');
       }
-      document.getElementById('statusMsg').textContent = 'ALL RELAYS ENERGIZED! BROADCAST SIGNAL TRANSMITTING.';
+      document.getElementById('statusMsg').textContent = 'ALL 3 RELAYS ENERGIZED! GLOBAL BROADCAST TRANSMITTING.';
       document.getElementById('winBox').classList.add('show');
     } else if (endReason === 'MISSING_RELAYS') {
-      beamStat.textContent = 'WEAK';
+      beamStat.textContent = `${hitRelays.size}/3 WEAK`;
       beamStat.style.color = 'var(--gold)';
-      document.getElementById('statusMsg').textContent = 'Beam reached target, but missed Satellite Relays S1 / S2!';
-    } else if (endReason.startsWith('FIREWALL')) {
+      document.getElementById('statusMsg').textContent = `DECOY ROUTE! Hit Broadcast with only ${hitRelays.size}/3 relays lit — reroute to energize all 3!`;
+    } else if (endReason === 'BACKPLATE') {
+      beamStat.textContent = 'ABSORBED';
+      beamStat.style.color = 'var(--crimson-soft)';
+      document.getElementById('statusMsg').textContent = `Beam hit non-reflective mirror backplate (反面) at ${endCoord}!`;
+    } else if (endReason === 'FIREWALL') {
       beamStat.textContent = 'BLOCKED';
       beamStat.style.color = 'var(--crimson-soft)';
-      document.getElementById('statusMsg').textContent = `Signal absorbed by ${endReason}!`;
+      document.getElementById('statusMsg').textContent = `Signal terminated by Firewall at ${endCoord}!`;
     } else {
-      beamStat.textContent = 'OFF-TARGET';
+      beamStat.textContent = 'OFFLINE';
       beamStat.style.color = 'var(--crimson-soft)';
-      document.getElementById('statusMsg').textContent = 'Beam escaped the relay grid. Adjust mirror angles.';
+      document.getElementById('statusMsg').textContent = 'Beam escaped the 7×7 grid. Rotate gold mirrors (4-way) to route through S1, S2 & S3.';
     }
   }
 
-  function toggleMirror(key) {
+  function rotateMirror(key) {
     if (solved) return;
-    rotState[key] = rotState[key] === '/' ? '\\' : '/';
+    rotState[key] = (rotState[key] + 1) % 4;
     rotations++;
-    beep(640, 0.06);
+    beep(520 + rotState[key] * 75, 0.055);
     renderBoard();
   }
 
