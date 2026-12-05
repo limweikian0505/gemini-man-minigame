@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>GEMINI OPTICAL HUD // CIRCUIT LINK</title>
+<style>
+  :root {
+    --bg: #152028;
+    --panel: #1d2c36;
+    --board-bg: #26424e;
+    --tile-bg: #203440;
+    --tile-border: #4a8492;
+    --cyan: #aff4f8;
+    --cyan-glow: #38e8f5;
+    --cream: #f4e8b8;
+    --gold: #f5d45f;
+    --red: #f55f5f;
+    --green: #62e896;
+    --text: #eef6f8;
+    --muted: #93b4be;
+    --mono: 'Courier New', Courier, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  body.scanlines::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 3px,
+      rgba(0,0,0,0.14) 4px
+    );
+    z-index: 999;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .comic-bar {
+    background: var(--cream);
+    color: #12151a;
+    border: 3px solid #0c0e12;
+    padding: 8px 12px;
+    font-weight: 800;
+    font-size: clamp(0.74rem, 2.5vw, 0.88rem);
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0 #0c0e12;
+  }
+
+  .hud-shell {
+    background: var(--panel);
+    border: 3px solid var(--cyan);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 0 24px rgba(56, 232, 245, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #142029;
+    border: 2px solid #538b96;
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .crt-icon {
+    width: 44px;
+    height: 36px;
+    background: #d2dad7;
+    border: 2px solid #101418;
+    border-radius: 6px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .crt-face {
+    width: 100%;
+    height: 100%;
+    background: #1e343e;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: var(--cyan);
+  }
+
+  .title-box h1 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: clamp(0.95rem, 3.6vw, 1.18rem);
+    color: var(--cyan);
+  }
+
+  .title-box p {
+    margin: 2px 0 0;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--cream);
+  }
+
+  .toggles {
+    display: flex;
+    gap: 5px;
+  }
+
+  .btn-pill {
+    background: #213440;
+    color: var(--cyan);
+    border: 1.5px solid #538b96;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Clear At-A-Glance Mission Card */
+  .mission-card {
+    background: #15232d;
+    border: 1.5px solid #497d8a;
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mission-head {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--gold);
+  }
+
+  .mission-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.8rem;
+    color: #e2eff2;
+  }
+
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot-mini {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Telemetry Strip */
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #142029;
+    border: 1.5px solid #3c6975;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+
+  .stats-row strong {
+    color: var(--cyan);
+  }
+
+  /* Board Container */
+  .board-tray {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    background: var(--board-bg);
+    border: 3px solid #6ee0e8;
+    border-radius: 18px;
+    padding: 8px;
+    position: relative;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cell {
+    background: var(--tile-bg);
+    border: 2px solid var(--tile-border);
+    border-radius: 10px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cell .coord {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    color: #699ba8;
+    pointer-events: none;
+  }
+
+  .cell.jammed {
+    background: #6e2024;
+    border-color: var(--red);
+    flex-direction: column;
+    text-align: center;
+    padding: 2px;
+  }
+
+  .jam-icon {
+    font-size: clamp(0.95rem, 3.6vw, 1.25rem);
+    line-height: 1;
+  }
+
+  .jam-txt {
+    font-family: var(--mono);
+    font-size: clamp(0.5rem, 1.8vw, 0.62rem);
+    font-weight: 800;
+    color: #ffd6d6;
+    line-height: 1.05;
+    margin-top: 2px;
+  }
+
+  /* SVG Pipe Layer on top of grid */
+  .pipe-layer {
+    position: absolute;
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .status-line {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    min-height: 20px;
+  }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-cmd {
+    background: #223845;
+    color: var(--text);
+    border: 2px solid #5b9aa8;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .btn-cmd:active {
+    transform: scale(0.96);
+  }
+
+  .win-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    background: #1b3d30;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .win-box.show {
+    display: flex;
+  }
+
+  .win-box h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--green);
+  }
+</style>
+</head>
+<body class="scanlines">
+  <div class="wrap">
+    <div class="comic-bar">
+      METRO STATION // GEMINI SCANS TICKET MACHINE #04 TO BYPASS CHUTE 5
+    </div>
+
+    <div class="hud-shell">
+      <div class="hud-top">
+        <div class="brand">
+          <div class="crt-icon"><div class="crt-face" id="crtFace">^_^</div></div>
+          <div class="title-box">
+            <h1>GEMINI OPTICAL HUD // CIRCUIT LINK</h1>
+            <p>X-RAY DIAGNOSTIC // TICKET TERMINAL #04</p>
+          </div>
+        </div>
+        <div class="toggles">
+          <button class="btn-pill" id="btnScan">CRT</button>
+          <button class="btn-pill" id="btnSfx">SFX</button>
+        </div>
+      </div>
+
+      <div class="mission-card">
+        <div class="mission-head">MISSION: LINK ALL 5 COLOR PAIRS TO UNLOCK THE TICKET</div>
+        <div class="mission-rules">
+          <div class="rule-item"><span class="dot-mini" style="background:#38e8f5;"></span> Drag from any node to its matching twin</div>
+          <div class="rule-item"><span class="dot-mini" style="background:#f5d45f;"></span> Fill all 35 open tiles</div>
+          <div class="rule-item"><span class="dot-mini" style="background:#f55f5f;"></span> Lines cannot cross or hit CHUTE 5</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div>LINKED: <strong id="pairStat">0 / 5</strong></div>
+        <div>FILLED: <strong id="fillStat">0 / 35</strong></div>
+        <div>TIME: <strong id="timeStat">00:00</strong></div>
+      </div>
+
+      <div class="board-tray" id="boardTray">
+        <div class="grid" id="grid"></div>
+        <svg class="pipe-layer" id="pipeSvg" viewBox="0 0 600 600"></svg>
+      </div>
+
+      <div class="status-line" id="statusMsg">Drag from a glowing orb to connect its matching pair.</div>
+
+      <div class="btn-row">
+        <button class="btn-cmd" onclick="resetBoard()">RESET CIRCUIT</button>
+      </div>
+
+      <div class="win-box" id="winBox">
+        <h2>CIRCUIT COMPLETE! CHUTE 5 BYPASSED.</h2>
+        <p style="margin:0; font-size:0.83rem;">100% power routed. Gemini thumps the terminal to free the Old Lady's metro ticket!</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const COLS = ['A','B','C','D','E','F'];
+  const COLORS = {
+    C1: { name: 'CYAN',   main: '#38e8f5', light: '#d8fcff', start: [0,0], end: [5,3] },
+    C2: { name: 'GOLD',   main: '#f5d44b', light: '#fff8c8', start: [0,1], end: [4,1] },
+    C3: { name: 'GREEN',  main: '#4ce086', light: '#d2ffe4', start: [2,3], end: [4,4] },
+    C4: { name: 'CORAL',  main: '#ff7662', light: '#ffdcd6', start: [0,5], end: [2,4] },
+    C5: { name: 'VIOLET', main: '#c486f8', light: '#f2e0ff', start: [3,4], end: [5,4] }
+  };
+  const JAMMED = '2,2';
+
+  // Map endpoint cell -> color key
+  const ENDPOINTS = {};
+  for (const [k, cfg] of Object.entries(COLORS)) {
+    ENDPOINTS[`${cfg.start[0]},${cfg.start[1]}`] = k;
+    ENDPOINTS[`${cfg.end[0]},${cfg.end[1]}`] = k;
+  }
+
+  let paths = { C1: [], C2: [], C3: [], C4: [], C5: [] };
+  let activeColor = null;
+  let solved = false;
+  let seconds = 0;
+  let sfxOn = true;
+  let audioCtx = null;
+
+  function beep(freq = 540, dur = 0.06, type = 'sine') {
+    if (!sfxOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  document.getElementById('btnSfx').onclick = () => {
+    sfxOn = !sfxOn;
+    document.getElementById('btnSfx').style.opacity = sfxOn ? '1' : '0.45';
+  };
+  document.getElementById('btnScan').onclick = () => {
+    document.body.classList.toggle('scanlines');
+  };
+
+  setInterval(() => {
+    if (!solved) {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('timeStat').textContent = `${m}:${s}`;
+    }
+  }, 1000);
+
+  function buildGrid() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        const key = `${r},${c}`;
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+
+        if (key === JAMMED) {
+          cell.classList.add('jammed');
+          cell.innerHTML = `<div class="jam-icon">⚠</div><div class="jam-txt">CHUTE 5<br>JAMMED</div>`;
+        } else {
+          const sp = document.createElement('span');
+          sp.className = 'coord';
+          sp.textContent = `${COLS[c]}${r+1}`;
+          cell.appendChild(sp);
+        }
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  function isPathComplete(k) {
+    const p = paths[k];
+    if (p.length < 2) return false;
+    const a = `${p[0][0]},${p[0][1]}`;
+    const b = `${p[p.length-1][0]},${p[p.length-1][1]}`;
+    const s = `${COLORS[k].start[0]},${COLORS[k].start[1]}`;
+    const e = `${COLORS[k].end[0]},${COLORS[k].end[1]}`;
+    return (a === s && b === e) || (a === e && b === s);
+  }
+
+  function cellCenter(r, c) {
+    // 6x6 grid inside 600x600 SVG
+    return [c * 100 + 50, r * 100 + 50];
+  }
+
+  function renderSvg() {
+    const svg = document.getElementById('pipeSvg');
+    let html = `
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="700" height="700">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+    `;
+
+    // Draw translucent cell fill under pipes
+    for (const [k, pts] of Object.entries(paths)) {
+      const col = COLORS[k].main;
+      for (const [r, c] of pts) {
+        html += `<rect x="${c*100+4}" y="${r*100+4}" width="92" height="92" rx="14" fill="${col}" fill-opacity="0.16" />`;
+      }
+    }
+
+    // Draw pipe polylines
+    for (const [k, pts] of Object.entries(paths)) {
+      if (pts.length >= 2) {
+        const col = COLORS[k].main;
+        const pointsStr = pts.map(([r, c]) => cellCenter(r, c).join(',')).join(' ');
+        html += `<polyline points="${pointsStr}" fill="none" stroke="${col}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" opacity="0.92" />`;
+      }
+    }
+
+    // Draw glossy endpoint orbs
+    for (const [k, cfg] of Object.entries(COLORS)) {
+      const done = isPathComplete(k);
+      const isSelected = (activeColor === k);
+      for (const [r, c] of [cfg.start, cfg.end]) {
+        const [cx, cy] = cellCenter(r, c);
+        if (done || isSelected) {
+          html += `<circle cx="${cx}" cy="${cy}" r="38" fill="${cfg.main}" opacity="${isSelected ? '0.45' : '0.32'}" />`;
+        }
+        html += `<circle cx="${cx}" cy="${cy}" r="27" fill="${cfg.main}" stroke="#ffffff" stroke-width="3" />`;
+        html += `<circle cx="${cx-9}" cy="${cy-9}" r="7.5" fill="${cfg.light}" opacity="0.9" />`;
+        html += `<text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="15" fill="#10161c">${k}</text>`;
+      }
+    }
+
+    svg.innerHTML = html;
+
+    // Update counters
+    let linked = 0;
+    const occupied = new Set();
+    for (const [k, pts] of Object.entries(paths)) {
+      if (isPathComplete(k)) linked++;
+      for (const [r, c] of pts) occupied.add(`${r},${c}`);
+    }
+    // Count endpoints even if unstarted
+    for (const epKey of Object.keys(ENDPOINTS)) occupied.add(epKey);
+
+    document.getElementById('pairStat').textContent = `${linked} / 5`;
+    document.getElementById('fillStat').textContent = `${occupied.size} / 35`;
+
+    if (linked === 5 && occupied.size === 35 && !solved) {
+      solved = true;
+      activeColor = null;
+      beep(880, 0.25, 'triangle');
+      document.getElementById('statusMsg').textContent = '100% CIRCUIT COVERAGE ACHIEVED!';
+      document.getElementById('winBox').classList.add('show');
+    } else if (linked === 5 && occupied.size < 35 && !solved) {
+      document.getElementById('statusMsg').textContent = `All 5 pairs linked, but ${35 - occupied.size} open square(s) left empty!`;
+    }
+  }
+
+  function findOwnerOfCell(r, c) {
+    for (const [k, pts] of Object.entries(paths)) {
+      if (pts.some(([pr, pc]) => pr === r && pc === c)) return k;
+    }
+    return null;
+  }
+
+  function getCellFromClientXY(clientX, clientY) {
+    const tray = document.getElementById('boardTray');
+    const rect = tray.getBoundingClientRect();
+    const x = clientX - rect.left - 8;
+    const y = clientY - rect.top - 8;
+    const w = rect.width - 16;
+    const h = rect.height - 16;
+    if (x < 0 || y < 0 || x >= w || y >= h) return null;
+    const c = Math.floor((x / w) * 6);
+    const r = Math.floor((y / h) * 6);
+    if (r < 0 || r > 5 || c < 0 || c > 5) return null;
+    return [r, c];
+  }
+
+  function startDrag(r, c) {
+    if (solved) return;
+    const key = `${r},${c}`;
+    if (key === JAMMED) return;
+
+    const epColor = ENDPOINTS[key];
+    if (epColor) {
+      activeColor = epColor;
+      paths[epColor] = [[r, c]];
+      beep(520, 0.05);
+      document.getElementById('statusMsg').textContent = `Routing ${COLORS[epColor].name} (${epColor})...`;
+      renderSvg();
+      return;
+    }
+
+    const owner = findOwnerOfCell(r, c);
+    if (owner) {
+      activeColor = owner;
+      const idx = paths[owner].findIndex(([pr, pc]) => pr === r && pc === c);
+      paths[owner] = paths[owner].slice(0, idx + 1);
+      beep(460, 0.05);
+      renderSvg();
+    }
+  }
+
+  function extendDrag(r, c) {
+    if (!activeColor || solved) return;
+    const key = `${r},${c}`;
+    if (key === JAMMED) return;
+
+    const curPath = paths[activeColor];
+    if (curPath.length === 0) return;
+
+    const [lr, lc] = curPath[curPath.length - 1];
+    if (lr === r && lc === c) return;
+
+    // Must be orthogonally adjacent
+    if (Math.abs(lr - r) + Math.abs(lc - c) !== 1) return;
+
+    // Backtracking along own path
+    const existingIdx = curPath.findIndex(([pr, pc]) => pr === r && pc === c);
+    if (existingIdx !== -1) {
+      paths[activeColor] = curPath.slice(0, existingIdx + 1);
+      beep(380, 0.04);
+      renderSvg();
+      return;
+    }
+
+    // Stop if already completed at matching endpoint
+    if (isPathComplete(activeColor)) return;
+
+    // Cannot enter another color's endpoint
+    const ep = ENDPOINTS[key];
+    if (ep && ep !== activeColor) return;
+
+    // If entering another color's pipe, trim that other pipe cleanly (like Flow Free!)
+    const otherOwner = findOwnerOfCell(r, c);
+    if (otherOwner && otherOwner !== activeColor) {
+      const cutIdx = paths[otherOwner].findIndex(([pr, pc]) => pr === r && pc === c);
+      paths[otherOwner] = paths[otherOwner].slice(0, cutIdx);
+    }
+
+    curPath.push([r, c]);
+    if (ep === activeColor) {
+      beep(760, 0.1, 'triangle');
+      document.getElementById('statusMsg').textContent = `${COLORS[activeColor].name} (${activeColor}) connected!`;
+    } else {
+      beep(540 + curPath.length * 15, 0.035);
+    }
+    renderSvg();
+  }
+
+  const tray = document.getElementById('boardTray');
+  let isTouching = false;
+
+  tray.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+      e.preventDefault();
+      isTouching = true;
+      const t = e.touches[0];
+      const cell = getCellFromClientXY(t.clientX, t.clientY);
+      if (cell) startDrag(cell[0], cell[1]);
+    }
+  }, { passive: false });
+
+  tray.addEventListener('touchmove', (e) => {
+    if (!activeColor || e.touches.length === 0) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    const cell = getCellFromClientXY(t.clientX, t.clientY);
+    if (cell) extendDrag(cell[0], cell[1]);
+  }, { passive: false });
+
+  tray.addEventListener('touchend', () => {
+    activeColor = null;
+    setTimeout(() => { isTouching = false; }, 100);
+  });
+
+  tray.addEventListener('pointerdown', (e) => {
+    if (isTouching) return;
+    e.preventDefault();
+    if (tray.setPointerCapture) {
+      try { tray.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    const cell = getCellFromClientXY(e.clientX, e.clientY);
+    if (cell) startDrag(cell[0], cell[1]);
+  });
+
+  tray.addEventListener('pointermove', (e) => {
+    if (isTouching || !activeColor) return;
+    const cell = getCellFromClientXY(e.clientX, e.clientY);
+    if (cell) extendDrag(cell[0], cell[1]);
+  });
+
+  tray.addEventListener('pointerup', () => {
+    if (isTouching) return;
+    activeColor = null;
+  });
+
+  function resetBoard() {
+    paths = { C1: [], C2: [], C3: [], C4: [], C5: [] };
+    activeColor = null;
+    solved = false;
+    seconds = 0;
+    document.getElementById('timeStat').textContent = '00:00';
+    document.getElementById('winBox').classList.remove('show');
+    document.getElementById('statusMsg').textContent = 'Circuit cleared. Drag from any orb to link pairs.';
+    beep(320, 0.08);
+    renderSvg();
+  }
+
+  buildGrid();
+  renderSvg();
+</script>
+</body>
+</html>

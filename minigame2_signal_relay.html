@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CRT SIGNAL RELAY // BROADCAST OVERRIDE</title>
+<style>
+  :root {
+    --bg: #18141a;
+    --panel: #241b22;
+    --board-bg: #2e1d24;
+    --tile-bg: #23191f;
+    --tile-border: #6f4954;
+    --crimson: #ff5c5c;
+    --crimson-soft: #ff9c9c;
+    --cream: #f4e8b8;
+    --gold: #f5d45f;
+    --cyan: #6ef3f8;
+    --green: #6ef5a4;
+    --text: #f7eeee;
+    --muted: #b89ea4;
+    --mono: 'Courier New', Courier, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  body.scanlines::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 3px,
+      rgba(0,0,0,0.16) 4px
+    );
+    z-index: 999;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 560px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .comic-bar {
+    background: var(--cream);
+    color: #141216;
+    border: 3px solid #0c0b0e;
+    padding: 8px 12px;
+    font-weight: 800;
+    font-size: clamp(0.74rem, 2.5vw, 0.88rem);
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0 #0c0b0e;
+  }
+
+  .hud-shell {
+    background: var(--panel);
+    border: 3px solid var(--crimson);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 0 26px rgba(255, 92, 92, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #1a1216;
+    border: 2px solid #9e4852;
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .crt-icon {
+    width: 44px;
+    height: 36px;
+    background: #d2dad7;
+    border: 2px solid #121014;
+    border-radius: 6px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .crt-face {
+    width: 100%;
+    height: 100%;
+    background: #9e2228;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: #ffe2e2;
+  }
+
+  .title-box h1 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: clamp(0.95rem, 3.6vw, 1.18rem);
+    color: var(--crimson-soft);
+  }
+
+  .title-box p {
+    margin: 2px 0 0;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--cream);
+  }
+
+  .toggles {
+    display: flex;
+    gap: 5px;
+  }
+
+  .btn-pill {
+    background: #331e24;
+    color: var(--crimson-soft);
+    border: 1.5px solid #9e4852;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Clear At-A-Glance Mission Card */
+  .mission-card {
+    background: #1c1317;
+    border: 1.5px solid #8a444d;
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mission-head {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--gold);
+  }
+
+  .mission-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.8rem;
+    color: #f3e4e6;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a1216;
+    border: 1.5px solid #753942;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  .badge-relay {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #2b2228;
+    border: 1px solid #6e4e58;
+    color: var(--muted);
+    font-weight: 800;
+  }
+
+  .badge-relay.lit {
+    background: #1d4954;
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* 6x6 Laser Mirror Board */
+  .board-tray {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    background: var(--board-bg);
+    border: 3px solid var(--crimson);
+    border-radius: 18px;
+    padding: 8px;
+    position: relative;
+    user-select: none;
+  }
+
+  .grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cell {
+    background: var(--tile-bg);
+    border: 2px solid var(--tile-border);
+    border-radius: 10px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2px;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+
+  .cell .coord {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    color: #9e6b77;
+    pointer-events: none;
+  }
+
+  .cell.emitter {
+    background: #6e1c22;
+    border-color: #ff9c9c;
+  }
+
+  .cell.target {
+    background: #1f4f3a;
+    border-color: var(--green);
+  }
+
+  .cell.target.powered {
+    background: #277352;
+    box-shadow: 0 0 16px rgba(110, 245, 164, 0.55);
+  }
+
+  .cell.firewall {
+    background: #521a1e;
+    border-color: #d94848;
+  }
+
+  .cell.relay {
+    background: #1c3947;
+    border-color: #5eb8cc;
+  }
+
+  .cell.relay.lit {
+    background: #22586e;
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(110, 243, 248, 0.45);
+  }
+
+  .cell.fixed-mirror {
+    background: #2b3240;
+    border-color: #8cbcd0;
+  }
+
+  .cell.rot-mirror {
+    background: #473a1f;
+    border: 2.5px solid var(--gold);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .cell.rot-mirror:active {
+    transform: scale(0.92);
+  }
+
+  .cell-lbl {
+    position: absolute;
+    bottom: 3px;
+    font-family: var(--mono);
+    font-size: clamp(0.48rem, 1.7vw, 0.6rem);
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+
+  .beam-layer {
+    position: absolute;
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .status-line {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    min-height: 20px;
+  }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-cmd {
+    background: #361e25;
+    color: var(--text);
+    border: 2px solid #b55460;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .win-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    background: #1b3d30;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .win-box.show {
+    display: flex;
+  }
+
+  .win-box h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--green);
+  }
+</style>
+</head>
+<body class="scanlines">
+  <div class="wrap">
+    <div class="comic-bar">
+      ABANDONED LAB // GEMINI ROUTES HIS CRT SIGNAL TO HIJACK GLOBAL SCREENS
+    </div>
+
+    <div class="hud-shell">
+      <div class="hud-top">
+        <div class="brand">
+          <div class="crt-icon"><div class="crt-face">Ò_Ó</div></div>
+          <div class="title-box">
+            <h1>CRT SIGNAL RELAY // BROADCAST</h1>
+            <p>OPTICAL BEAM ROUTING // SATELLITE GRID</p>
+          </div>
+        </div>
+        <div class="toggles">
+          <button class="btn-pill" id="btnScan">CRT</button>
+          <button class="btn-pill" id="btnSfx">SFX</button>
+        </div>
+      </div>
+
+      <div class="mission-card">
+        <div class="mission-head">MISSION: TAP YELLOW MIRRORS (/ OR \) TO HIT BROADCAST</div>
+        <div class="mission-rules">
+          <div>• Tap any glowing gold mirror tile to flip its angle (/ &harr; \)</div>
+          <div>• Bounce the red CRT laser through <strong>S1</strong> &amp; <strong>S2</strong> while avoiding Firewalls</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div>ROTATIONS: <strong id="rotStat" style="color:var(--gold);">0</strong></div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span>RELAYS:</span>
+          <span class="badge-relay" id="bS1">S1</span>
+          <span class="badge-relay" id="bS2">S2</span>
+        </div>
+        <div>STATUS: <strong id="beamStat" style="color:var(--crimson-soft);">BLOCKED</strong></div>
+      </div>
+
+      <div class="board-tray">
+        <div class="grid" id="grid"></div>
+        <svg class="beam-layer" id="beamSvg" viewBox="0 0 600 600"></svg>
+      </div>
+
+      <div class="status-line" id="statusMsg">Tap a gold mirror tile (C1, A3, D5, F2) to redirect the laser.</div>
+
+      <div class="btn-row">
+        <button class="btn-cmd" onclick="resetMirrors()">RESET MIRRORS</button>
+      </div>
+
+      <div class="win-box" id="winBox">
+        <h2>GLOBAL BROADCAST LOCKED!</h2>
+        <p style="margin:0; font-size:0.83rem;">Both satellite relays energized. City billboards and monitors flash Gemini's crimson warning!</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const COLS = ['A','B','C','D','E','F'];
+  const FIXED_MIRRORS = { '2,2': '/', '4,0': '\\', '1,3': '/' };
+  // Initial intentionally unsolved states for the 4 rotatable mirrors:
+  // Solution is: 0,2='\', 2,0='/', 4,3='/', 1,5='\'
+  const INITIAL_ROT = { '0,2': '/', '2,0': '\\', '4,3': '\\', '1,5': '/' };
+  const ROT_NAMES = { '0,2': 'M1', '2,0': 'M2', '4,3': 'M3', '1,5': 'M4' };
+  const RELAYS = { '1,2': 'S1', '3,3': 'S2' };
+  const FIREWALLS = new Set(['0,4', '2,4', '3,1', '5,2']);
+
+  let rotState = { ...INITIAL_ROT };
+  let rotations = 0;
+  let solved = false;
+  let sfxOn = true;
+  let audioCtx = null;
+
+  function beep(freq = 600, dur = 0.06, type = 'square') {
+    if (!sfxOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.055, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  document.getElementById('btnSfx').onclick = () => {
+    sfxOn = !sfxOn;
+    document.getElementById('btnSfx').style.opacity = sfxOn ? '1' : '0.45';
+  };
+  document.getElementById('btnScan').onclick = () => {
+    document.body.classList.toggle('scanlines');
+  };
+
+  function traceLaser() {
+    let r = 0, c = 0;
+    let dr = 0, dc = 1;
+    const points = [[50, 50]];
+    const hitRelays = new Set();
+    let endReason = 'OUT_OF_BOUNDS';
+
+    for (let step = 0; step < 48; step++) {
+      r += dr;
+      c += dc;
+      if (r < 0 || r > 5 || c < 0 || c > 5) {
+        // Extend slightly to edge of exited tile
+        const prevR = r - dr, prevC = c - dc;
+        points.push([prevC * 100 + 50 + dc * 48, prevR * 100 + 50 + dr * 48]);
+        endReason = 'EXIT_GRID';
+        break;
+      }
+
+      const key = `${r},${c}`;
+      points.push([c * 100 + 50, r * 100 + 50]);
+
+      if (FIREWALLS.has(key)) {
+        endReason = `FIREWALL (${COLS[c]}${r+1})`;
+        break;
+      }
+
+      if (RELAYS[key]) {
+        hitRelays.add(RELAYS[key]);
+      }
+
+      if (r === 5 && c === 5) {
+        endReason = hitRelays.size === 2 ? 'BROADCAST_WIN' : 'MISSING_RELAYS';
+        break;
+      }
+
+      const mirror = FIXED_MIRRORS[key] || rotState[key];
+      if (mirror === '/') {
+        const ndr = -dc, ndc = -dr;
+        dr = ndr; dc = ndc;
+      } else if (mirror === '\\') {
+        const ndr = dc, ndc = dr;
+        dr = ndr; dc = ndc;
+      }
+    }
+
+    return { points, hitRelays, endReason };
+  }
+
+  function renderBoard() {
+    const { points, hitRelays, endReason } = traceLaser();
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        const key = `${r},${c}`;
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+
+        if (key !== '0,0' && key !== '5,5') {
+          const sp = document.createElement('span');
+          sp.className = 'coord';
+          sp.textContent = `${COLS[c]}${r+1}`;
+          cell.appendChild(sp);
+        }
+
+        if (key === '0,0') {
+          cell.classList.add('emitter');
+          cell.innerHTML += `<div style="font-size:1.25rem; font-weight:900;">Ò_Ó</div><div class="cell-lbl" style="color:#ffd6d6;">BEAM OUT</div>`;
+        } else if (key === '5,5') {
+          cell.classList.add('target');
+          if (endReason === 'BROADCAST_WIN') cell.classList.add('powered');
+          cell.innerHTML += `<div style="font-size:1.3rem;">📡</div><div class="cell-lbl" style="color:#a8f7c8;">BROADCAST</div>`;
+        } else if (FIREWALLS.has(key)) {
+          cell.classList.add('firewall');
+          cell.innerHTML += `<div style="font-size:1.25rem; font-weight:900; color:#ff6e6e;">✕</div><div class="cell-lbl" style="color:#ffb8b8;">FIREWALL</div>`;
+        } else if (RELAYS[key]) {
+          const rName = RELAYS[key];
+          cell.classList.add('relay');
+          if (hitRelays.has(rName)) cell.classList.add('lit');
+          cell.innerHTML += `<div style="font-size:1.2rem;">◎</div><div class="cell-lbl" style="color:#b8f5ff;">RELAY ${rName}</div>`;
+        } else if (FIXED_MIRRORS[key]) {
+          cell.classList.add('fixed-mirror');
+          cell.innerHTML += `<div class="cell-lbl" style="color:#9ad0e6;">LOCKED</div>`;
+        } else if (rotState[key]) {
+          cell.classList.add('rot-mirror');
+          cell.innerHTML += `<div class="cell-lbl" style="color:#ffe694;">${ROT_NAMES[key]}: TAP</div>`;
+          cell.onclick = () => toggleMirror(key);
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // Draw SVG Mirrors + Live Red CRT Laser Beam
+    const svg = document.getElementById('beamSvg');
+    let svgHtml = `
+      <defs>
+        <filter id="laserGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+    `;
+
+    // Render Fixed Mirrors
+    for (const [key, m] of Object.entries(FIXED_MIRRORS)) {
+      const [r, c] = key.split(',').map(Number);
+      const x0 = c * 100 + 24, y0 = r * 100 + 24, x1 = c * 100 + 76, y1 = r * 100 + 76;
+      if (m === '/') {
+        svgHtml += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y0}" stroke="#9be8f0" stroke-width="8" stroke-linecap="round" />`;
+      } else {
+        svgHtml += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#9be8f0" stroke-width="8" stroke-linecap="round" />`;
+      }
+    }
+
+    // Render Rotatable Gold Mirrors
+    for (const [key, m] of Object.entries(rotState)) {
+      const [r, c] = key.split(',').map(Number);
+      const x0 = c * 100 + 22, y0 = r * 100 + 22, x1 = c * 100 + 78, y1 = r * 100 + 78;
+      if (m === '/') {
+        svgHtml += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y0}" stroke="#f5d45f" stroke-width="9" stroke-linecap="round" />`;
+      } else {
+        svgHtml += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#f5d45f" stroke-width="9" stroke-linecap="round" />`;
+      }
+    }
+
+    // Render Red CRT Laser Beam
+    const ptsStr = points.map(p => p.join(',')).join(' ');
+    svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#ff3b3b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" filter="url(#laserGlow)" opacity="0.85" />`;
+    svgHtml += `<polyline points="${ptsStr}" fill="none" stroke="#ffd6d6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />`;
+
+    // Impact spark at tip of beam
+    const lastPt = points[points.length - 1];
+    const tipColor = endReason === 'BROADCAST_WIN' ? '#6ef5a4' : '#ff5252';
+    svgHtml += `<circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="11" fill="${tipColor}" filter="url(#laserGlow)" />`;
+
+    svg.innerHTML = svgHtml;
+
+    // Update UI badges
+    document.getElementById('rotStat').textContent = rotations;
+    document.getElementById('bS1').classList.toggle('lit', hitRelays.has('S1'));
+    document.getElementById('bS2').classList.toggle('lit', hitRelays.has('S2'));
+
+    const beamStat = document.getElementById('beamStat');
+    if (endReason === 'BROADCAST_WIN') {
+      beamStat.textContent = 'ONLINE';
+      beamStat.style.color = 'var(--green)';
+      if (!solved) {
+        solved = true;
+        beep(880, 0.28, 'triangle');
+      }
+      document.getElementById('statusMsg').textContent = 'ALL RELAYS ENERGIZED! BROADCAST SIGNAL TRANSMITTING.';
+      document.getElementById('winBox').classList.add('show');
+    } else if (endReason === 'MISSING_RELAYS') {
+      beamStat.textContent = 'WEAK';
+      beamStat.style.color = 'var(--gold)';
+      document.getElementById('statusMsg').textContent = 'Beam reached target, but missed Satellite Relays S1 / S2!';
+    } else if (endReason.startsWith('FIREWALL')) {
+      beamStat.textContent = 'BLOCKED';
+      beamStat.style.color = 'var(--crimson-soft)';
+      document.getElementById('statusMsg').textContent = `Signal absorbed by ${endReason}!`;
+    } else {
+      beamStat.textContent = 'OFF-TARGET';
+      beamStat.style.color = 'var(--crimson-soft)';
+      document.getElementById('statusMsg').textContent = 'Beam escaped the relay grid. Adjust mirror angles.';
+    }
+  }
+
+  function toggleMirror(key) {
+    if (solved) return;
+    rotState[key] = rotState[key] === '/' ? '\\' : '/';
+    rotations++;
+    beep(640, 0.06);
+    renderBoard();
+  }
+
+  function resetMirrors() {
+    rotState = { ...INITIAL_ROT };
+    rotations = 0;
+    solved = false;
+    document.getElementById('winBox').classList.remove('show');
+    beep(320, 0.08);
+    renderBoard();
+  }
+
+  renderBoard();
+</script>
+</body>
+</html>
